@@ -1,3 +1,12 @@
+"""
+Modelo de dominio: Persona.
+
+Implementa los metodos heredados de `object` (__str__, __repr__, __eq__,
+__hash__) para que las instancias se comparen e impriman por contenido
+en lugar de por identidad de memoria.
+"""
+
+
 class Persona:
     def __init__(self, nombre, edad, email):
         self.nombre = nombre
@@ -17,15 +26,3 @@ class Persona:
 
     def __hash__(self):
         return hash((self.nombre, self.edad, self.email))
-
-
-p1 = Persona("Ana", 25, "ana@mail.com")
-p2 = Persona("Ana", 25, "ana@mail.com")
-
-print(p1)
-print(str(p1))
-print(repr(p1))
-print(p1 == p2)
-print(hash(p1) == hash(p2))
-print(type(p1))
-print(dir(p1))

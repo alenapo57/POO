@@ -5,104 +5,27 @@ métodos que toda clase en Python hereda de `object` (`__str__`, `__repr__`,
 `__eq__`, `__hash__`), junto con `type()` y `dir()`, y cómo cambia ese
 comportamiento al sobrescribirlos.
 
----
-
-## Parte 1: Clase básica (sin sobrescribir nada)
-
-### Código
-
-```python
-class Persona:
-    def __init__(self, nombre, edad, email):
-        self.nombre = nombre
-        self.edad = edad
-        self.email = email
-
-
-p1 = Persona("Ana", 25, "ana@mail.com")
-p2 = Persona("Ana", 25, "ana@mail.com")
-
-print(p1)
-print(str(p1))
-print(repr(p1))
-print(p1 == p2)
-print(hash(p1))
-print(type(p1))
-print(dir(p1))
-```
-
-### Salida obtenida
+## Estructura del proyecto
 
 ```
-<__main__.Persona object at 0x7fa3968e3710>
-<__main__.Persona object at 0x7fa3968e3710>
-<__main__.Persona object at 0x7fa3968e3710>
-False
-8771286393713
-<class '__main__.Persona'>
-['__class__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__',
- '__format__', '__ge__', '__getattribute__', '__getstate__', '__gt__',
- '__hash__', '__init__', '__init_subclass__', '__le__', '__lt__',
- '__module__', '__ne__', '__new__', '__reduce__', '__reduce_ex__',
- '__repr__', '__setattr__', '__sizeof__', '__str__', '__subclasshook__',
- '__weakref__', 'edad', 'email', 'nombre']
+TP-MetodosHeredados/
+├── src/
+│   ├── __init__.py
+│   ├── main.py       # Script de demostracion
+│   └── persona.py    # Clase Persona con los metodos sobrescritos
+├── tests/
+│   ├── __init__.py
+│   └── test_persona.py  # Tests unitarios (unittest)
+└── README.md
 ```
 
-> La dirección de memoria (`0x7fa3968e3710`) y el valor de `hash(p1)` van a
-> variar en cada ejecución; lo importante es la **forma** de la salida, no el
-> número exacto.
+## Cómo correr el script de demo
 
-### Observaciones
-
-- `print(p1)`, `str(p1)` y `repr(p1)` dan exactamente lo mismo: la
-  representación por defecto heredada de `object`, con el módulo, el nombre
-  de clase y la dirección de memoria.
-- `p1 == p2` da `False` aunque ambos objetos tengan los mismos datos.
-- `dir(p1)` muestra todos los métodos "dunder" heredados de `object`
-  (`__eq__`, `__hash__`, `__str__`, `__repr__`, etc.) más los atributos
-  propios de la instancia (`nombre`, `edad`, `email`).
-
----
-
-## Parte 2: Sobrescribiendo métodos
-
-### Código
-
-```python
-class Persona:
-    def __init__(self, nombre, edad, email):
-        self.nombre = nombre
-        self.edad = edad
-        self.email = email
-
-    def __str__(self):
-        return f"{self.nombre} ({self.edad} años) - {self.email}"
-
-    def __repr__(self):
-        return f"Persona(nombre={self.nombre!r}, edad={self.edad!r}, email={self.email!r})"
-
-    def __eq__(self, other):
-        if not isinstance(other, Persona):
-            return NotImplemented
-        return (self.nombre, self.edad, self.email) == (other.nombre, other.edad, other.email)
-
-    def __hash__(self):
-        return hash((self.nombre, self.edad, self.email))
-
-
-p1 = Persona("Ana", 25, "ana@mail.com")
-p2 = Persona("Ana", 25, "ana@mail.com")
-
-print(p1)
-print(str(p1))
-print(repr(p1))
-print(p1 == p2)
-print(hash(p1) == hash(p2))
-print(type(p1))
-print(dir(p1))
+```bash
+python -m src.main
 ```
 
-### Salida obtenida
+### Salida real obtenida
 
 ```
 Ana (25 años) - ana@mail.com
@@ -110,7 +33,7 @@ Ana (25 años) - ana@mail.com
 Persona(nombre='Ana', edad=25, email='ana@mail.com')
 True
 True
-<class '__main__.Persona'>
+<class 'src.persona.Persona'>
 ['__class__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__',
  '__format__', '__ge__', '__getattribute__', '__getstate__', '__gt__',
  '__hash__', '__init__', '__init_subclass__', '__le__', '__lt__',
@@ -119,23 +42,45 @@ True
  '__weakref__', 'edad', 'email', 'nombre']
 ```
 
-### Observaciones
+Nota: `type(p1)` muestra `<class 'src.persona.Persona'>` porque `Persona`
+dejó de definirse en el script principal y pasó a vivir en `src/persona.py`.
 
-- `print(p1)` y `str(p1)` ahora muestran una representación legible
-  pensada para el usuario final.
-- `repr(p1)` muestra una representación técnica, pensada para debug, que
-  además permitiría reconstruir el objeto (`Persona(nombre='Ana', edad=25, email='ana@mail.com')`).
-- `p1 == p2` ahora da `True`, porque la comparación se hace por contenido
-  y no por identidad de memoria.
-- `hash(p1) == hash(p2)` también da `True`: dos objetos iguales tienen el
-  mismo hash, como exige el contrato de Python.
-- `dir(p1)` muestra la **misma lista de nombres** que antes (`__eq__`,
-  `__hash__`, `__str__`, `__repr__`...), porque `dir()` lista los nombres
-  de los métodos disponibles, no de dónde vienen. La diferencia está en
-  *qué código* se ejecuta detrás de cada uno: ahora es el tuyo, no el de
-  `object`.
+## Cómo correr los tests unitarios
 
----
+```bash
+python -m unittest discover -v tests
+```
+
+### Salida real obtenida
+
+```
+test_comparacion_con_otro_tipo_no_es_igual ... ok
+test_identidad_no_es_requisito_para_igualdad ... ok
+test_personas_con_datos_distintos_no_son_iguales ... ok
+test_personas_con_mismos_datos_son_iguales ... ok
+test_hash_es_consistente_con_eq ... ok
+test_persona_como_clave_de_diccionario ... ok
+test_persona_es_hasheable_y_usable_en_set ... ok
+test_personas_distintas_pueden_tener_hash_distinto ... ok
+test_repr_devuelve_formato_reconstructible ... ok
+test_repr_permite_reconstruir_el_objeto ... ok
+test_print_usa_str ... ok
+test_str_devuelve_formato_legible ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.004s
+
+OK
+```
+
+## Cobertura de los tests
+
+| Método      | Casos cubiertos                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| `__str__`  | Formato legible, uso implícito vía`print()`/f-string                                                   |
+| `__repr__` | Formato técnico, y que el resultado sea reconstructible con`eval()`                                     |
+| `__eq__`   | Igualdad por contenido, desigualdad por datos distintos, comparación con otro tipo, identidad ≠ igualdad |
+| `__hash__` | Consistencia hash-eq, uso como elemento de`set`, uso como clave de `dict`                              |
 
 ## Preguntas
 
@@ -182,7 +127,7 @@ Por eso, en Python, **si sobrescribís `__eq__` sin tocar `__hash__`,
 Python pone `__hash__` en `None` automáticamente** (el objeto deja de ser
 hasheable). Para que vuelva a ser hasheable hay que definir `__hash__`
 explícitamente, basado en los mismos atributos que usa `__eq__` — que es
-justo lo que se hizo en la Parte 2.
+justo lo que se hizo en `src/persona.py`.
 
 ### ¿Cuál sería el equivalente de `getClass()` de Java en Python?
 
@@ -192,8 +137,8 @@ objeto (igual que `getClass()` en Java). También se puede usar
 como función.
 
 ```python
-type(p1)              # <class '__main__.Persona'>
-p1.__class__           # <class '__main__.Persona'>
+type(p1)              # <class 'src.persona.Persona'>
+p1.__class__           # <class 'src.persona.Persona'>
 type(p1) == type(p2)   # True, mismo tipo
 ```
 

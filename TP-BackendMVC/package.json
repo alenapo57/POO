@@ -1,0 +1,20 @@
+{
+  "name": "tp-backend-mvc-biblioteca",
+  "version": "1.0.0",
+  "description": "API REST de una biblioteca con Node.js, Express y SQLite aplicando el patrón MVC",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "db:init": "node --disable-warning=ExperimentalWarning scripts/init-db.js",
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --watch --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

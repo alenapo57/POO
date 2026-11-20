@@ -1,0 +1,172 @@
+{
+  "info": {
+    "name": "API Biblioteca (TP Backend MVC)",
+    "description": "Colección para probar la API de la biblioteca. Antes de usarla: `npm run db:init` y `npm start`. La variable `baseUrl` apunta a http://localhost:3000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" }
+  ],
+  "item": [
+    {
+      "name": "Libros",
+      "item": [
+        {
+          "name": "Listar libros",
+          "request": { "method": "GET", "url": "{{baseUrl}}/libros" }
+        },
+        {
+          "name": "Obtener libro por id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/libros/1" }
+        },
+        {
+          "name": "Crear libro",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/libros",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Ficciones\",\n  \"autor\": \"Jorge Luis Borges\",\n  \"isbn\": \"9788499089508\",\n  \"ejemplares_totales\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Actualizar libro",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/libros/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Cien años de soledad\",\n  \"autor\": \"Gabriel García Márquez\",\n  \"isbn\": \"9780307474728\",\n  \"ejemplares_totales\": 5\n}"
+            }
+          }
+        },
+        {
+          "name": "Eliminar libro con préstamos (409)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/libros/1" }
+        }
+      ]
+    },
+    {
+      "name": "Socios",
+      "item": [
+        {
+          "name": "Listar socios",
+          "request": { "method": "GET", "url": "{{baseUrl}}/socios" }
+        },
+        {
+          "name": "Obtener socio por id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/socios/4" }
+        },
+        {
+          "name": "Crear socio",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/socios",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sofía López\",\n  \"dni\": \"42333444\",\n  \"email\": \"slopez@mail.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Desbloquear socio",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/socios/4",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Martín Sosa\",\n  \"dni\": \"33444555\",\n  \"email\": \"msosa@mail.com\",\n  \"bloqueado\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Eliminar socio con préstamos (409)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/socios/3" }
+        }
+      ]
+    },
+    {
+      "name": "Préstamos",
+      "item": [
+        {
+          "name": "Listar préstamos",
+          "request": { "method": "GET", "url": "{{baseUrl}}/prestamos" }
+        },
+        {
+          "name": "Listar préstamos activos",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/prestamos?estado=activo",
+              "host": ["{{baseUrl}}"],
+              "path": ["prestamos"],
+              "query": [{ "key": "estado", "value": "activo" }]
+            }
+          }
+        },
+        {
+          "name": "Obtener préstamo por id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/prestamos/1" }
+        },
+        {
+          "name": "Registrar préstamo (descuenta un ejemplar)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/prestamos",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"socio_id\": 1,\n  \"libro_id\": 5\n}" }
+          }
+        },
+        {
+          "name": "Devolver préstamo (suma un ejemplar)",
+          "request": { "method": "PUT", "url": "{{baseUrl}}/prestamos/6/devolucion" }
+        },
+        {
+          "name": "Eliminar préstamo devuelto",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/prestamos/5" }
+        }
+      ]
+    },
+    {
+      "name": "Reglas de negocio (errores esperados)",
+      "item": [
+        {
+          "name": "Regla 1 - Socio bloqueado (422)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/prestamos",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"socio_id\": 4,\n  \"libro_id\": 1\n}" }
+          }
+        },
+        {
+          "name": "Regla 2 - Socio con 3 préstamos activos (422)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/prestamos",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"socio_id\": 3,\n  \"libro_id\": 5\n}" }
+          }
+        },
+        {
+          "name": "Regla 3 - Libro sin ejemplares disponibles (422)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/prestamos",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"socio_id\": 1,\n  \"libro_id\": 4\n}" }
+          }
+        },
+        {
+          "name": "Devolver un préstamo ya devuelto (409)",
+          "request": { "method": "PUT", "url": "{{baseUrl}}/prestamos/5/devolucion" }
+        }
+      ]
+    }
+  ]
+}

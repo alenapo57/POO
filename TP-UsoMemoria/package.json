@@ -1,0 +1,14 @@
+{
+  "name": "tp-uso-memoria",
+  "version": "1.0.0",
+  "description": "TP Uso de Memoria en Objetos e Instancias",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "parte2": "node src/parte2_malas_practicas.js",
+    "parte3": "node --expose-gc src/parte3_refactor_user.js",
+    "parte4": "node --expose-gc src/parte4_instancias.js",
+    "parte5": "node src/parte5_config_singleton.js",
+    "test": "node --test"
+  }
+}
